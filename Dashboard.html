@@ -1,0 +1,1344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Habit Tracker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+            background: #f8fafc;
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background: white;
+            border-bottom: 1px solid #e2e8f0;
+            color: #2d5fae;
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        .navbar h1 {
+            font-size: 28px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #1e293b;
+        }
+
+        .logo {
+            width: 40px;
+            height: 40px;
+            background: #4169ff;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .user-name {
+            font-weight: 500;
+            color: #64748b;
+        }
+
+        .logout-btn {
+            padding: 10px 24px;
+            background: #4169ff;
+            border: none;
+            border-radius: 8px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .logout-btn:hover {
+            background: #4169ff;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.4);
+        }
+
+        .dashboard-container {
+            max-width: 1400px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        /* Tab Navigation */
+        .tab-navigation {
+            background: white;
+            border-radius: 16px;
+            padding: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+            border: 1px solid #e2e8f0;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 10px;
+            background: transparent;
+            color: #64748b;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 14px;
+        }
+
+        .tab-btn.active {
+            background: #4169ff;
+            color: white;
+        }
+
+        .tab-btn:hover:not(.active) {
+            background: #f1f5f9;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+            border: 1px solid #e2e8f0;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #4169ff, #7c3aed);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-card h3 {
+            color: #64748b;
+            font-size: 13px;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+        }
+
+        .stat-value {
+            font-size: 48px;
+            font-weight: 800;
+            color: #4169ff;
+        }
+
+        .stat-trend {
+            margin-top: 10px;
+            font-size: 14px;
+            color: #10b981;
+            font-weight: 600;
+        }
+
+        .stat-trend.negative {
+            color: #ef4444;
+        }
+
+        /* Filters and Search */
+        .controls-bar {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+            border: 1px solid #e2e8f0;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 200px;
+            position: relative;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 12px 40px 12px 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 14px;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: #4169ff;
+        }
+
+        .filter-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 10px 20px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            background: white;
+            color: #64748b;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .filter-btn.active {
+            background: #4169ff;
+            color: white;
+            border-color: #4169ff;
+        }
+
+        .filter-btn:hover:not(.active) {
+            border-color: #4169ff;
+            color: #4169ff;
+        }
+
+        .add-habit-section {
+            background: white;
+            border-radius: 16px;
+            padding: 35px;
+            margin-bottom: 30px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+            border: 1px solid #e2e8f0;
+        }
+
+        .add-habit-section h2 {
+            color: #4169ff;
+            margin-bottom: 25px;
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .add-habit-form {
+            display: grid;
+            grid-template-columns: 2fr 2fr 1fr auto;
+            gap: 15px;
+        }
+
+        .form-input, .form-select {
+            padding: 14px 18px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 15px;
+            transition: all 0.3s;
+            background: white;
+            color: #1e293b;
+        }
+
+        .form-input:focus, .form-select:focus {
+            outline: none;
+            border-color: #4169ff;
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+
+        .add-btn {
+            padding: 14px 35px;
+            background: #4169ff;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .add-btn:hover {
+            background: #4338ca;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(79, 70, 229, 0.3);
+        }
+
+        .habits-section {
+            background: white;
+            border-radius: 16px;
+            padding: 35px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+            border: 1px solid #e2e8f0;
+        }
+
+        .habits-section h2 {
+            color: #1e293b;
+            margin-bottom: 30px;
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .habit-item {
+            background: #f8fafc;
+            border-radius: 14px;
+            padding: 25px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: all 0.3s;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e2e8f0;
+        }
+
+        .habit-item:hover {
+            transform: translateX(4px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            background: white;
+        }
+
+        .habit-item.completed {
+            border-left: 4px solid #10b981;
+        }
+
+        .habit-info {
+            flex: 1;
+        }
+
+        .habit-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+
+        .habit-name {
+            font-size: 20px;
+            font-weight: 700;
+            color: #1e293b;
+        }
+
+        .habit-badge {
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .badge-high {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .badge-medium {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .badge-low {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .habit-description {
+            color: #64748b;
+            font-size: 14px;
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+
+        .habit-meta {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+            font-size: 13px;
+            color: #64748b;
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .progress-container {
+            background: #e2e8f0;
+            border-radius: 10px;
+            height: 10px;
+            overflow: hidden;
+            margin-bottom: 8px;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #4169ff, #7c3aed);
+            border-radius: 10px;
+            transition: width 0.6s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .progress-bar::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .progress-text {
+            font-size: 13px;
+            color: #64748b;
+            font-weight: 600;
+        }
+
+        .habit-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .complete-btn, .delete-btn, .edit-btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .complete-btn {
+            background: #4169ff;
+            color: white;
+        }
+
+        .complete-btn:hover {
+            background: #4338ca;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(79, 70, 229, 0.3);
+        }
+
+        .edit-btn {
+            background: #f59e0b;
+            color: white;
+        }
+
+        .edit-btn:hover {
+            background: #d97706;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(245, 158, 11, 0.3);
+        }
+
+        .delete-btn {
+            background: #ef4444;
+            color: white;
+        }
+
+        .delete-btn:hover {
+            background: #dc2626;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(239, 68, 68, 0.3);
+        }
+
+        /* Streak Display */
+        .streak-container {
+            display: flex;
+            gap: 4px;
+            margin-top: 10px;
+        }
+
+        .streak-day {
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+            background: #e2e8f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: 600;
+            color: #64748b;
+            transition: all 0.3s;
+        }
+
+        .streak-day.completed {
+            background: #10b981;
+            color: white;
+        }
+
+        /* Analytics Section */
+        .analytics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .chart-card {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+            border: 1px solid #e2e8f0;
+        }
+
+        .chart-card h3 {
+            color: #1e293b;
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        .chart-placeholder {
+            height: 250px;
+            background: #f8fafc;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        /* Leaderboard */
+        .leaderboard-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            background: #f8fafc;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            transition: all 0.3s;
+        }
+
+        .leaderboard-item:hover {
+            background: white;
+            transform: translateX(4px);
+        }
+
+        .leaderboard-rank {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #4169ff;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 16px;
+        }
+
+        .leaderboard-info {
+            flex: 1;
+        }
+
+        .leaderboard-name {
+            font-weight: 600;
+            color: #1e293b;
+        }
+
+        .leaderboard-score {
+            font-size: 13px;
+            color: #64748b;
+        }
+
+        .no-habits {
+            text-align: center;
+            padding: 60px 20px;
+            color: #64748b;
+            font-size: 16px;
+        }
+
+        .error-message, .success-message {
+            padding: 16px 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            display: none;
+            align-items: center;
+            gap: 10px;
+            font-weight: 500;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .error-message {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fecaca;
+        }
+
+        .success-message {
+            background: #dcfce7;
+            color: #166534;
+            border: 1px solid #bbf7d0;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 16px;
+            padding: 40px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .modal-header h2 {
+            color: #1e293b;
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 28px;
+            color: #64748b;
+            cursor: pointer;
+            padding: 0;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 6px;
+            transition: all 0.3s;
+        }
+
+        .close-modal:hover {
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #1e293b;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 30px;
+        }
+
+        .btn-primary, .btn-secondary {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: #4169ff;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #4338ca;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(79, 70, 229, 0.3);
+        }
+
+        .btn-secondary {
+            background: #e2e8f0;
+            color: #64748b;
+        }
+
+        .btn-secondary:hover {
+            background: #cbd5e1;
+        }
+
+        @media (max-width: 1024px) {
+            .add-habit-form {
+                grid-template-columns: 1fr;
+            }
+
+            .analytics-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .navbar {
+                padding: 15px 20px;
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .navbar h1 {
+                font-size: 24px;
+            }
+
+            .controls-bar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .search-box {
+                width: 100%;
+            }
+
+            .habit-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 20px;
+            }
+
+            .habit-actions {
+                width: 100%;
+                flex-wrap: wrap;
+            }
+
+            .complete-btn, .delete-btn, .edit-btn {
+                flex: 1;
+                justify-content: center;
+                min-width: 120px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <h1>
+            <div class="logo">h</div>
+            Habit Tracker
+        </h1>
+        <div class="user-info">
+            <span class="user-name" id="userName">Loading...</span>
+            <a href="logout.php" class="logout-btn">Logout</a>
+        </div>
+    </nav>
+
+    <div class="dashboard-container">
+        <div id="errorMessage" class="error-message"></div>
+        <div id="successMessage" class="success-message"></div>
+
+        <!-- Tab Navigation -->
+        <div class="tab-navigation">
+            <button class="tab-btn active" onclick="switchTab('overview')">📊 Overview</button>
+            <button class="tab-btn" onclick="switchTab('habits')">✅ My Habits</button>
+            
+            <button class="tab-btn" onclick="switchTab('history')">📅 History</button>
+        </div>
+
+        <!-- Overview Tab -->
+        <div id="overview-tab" class="tab-content active">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3>Total Habits</h3>
+                    <div class="stat-value" id="totalHabits">0</div>
+                    <div class="stat-trend" id="habitsTrend"></div>
+                </div>
+                <div class="stat-card">
+                    <h3>Completed Today</h3>
+                    <div class="stat-value" id="completedToday">0</div>
+                    <div class="stat-trend" id="completedTrend"></div>
+                </div>
+                <div class="stat-card">
+                    <h3>Current Streak</h3>
+                    <div class="stat-value" id="currentStreak">0</div>
+                    <div class="stat-trend">🔥 Days</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Overall Progress</h3>
+                    <div class="stat-value" id="overallProgress">0%</div>
+                    <div class="stat-trend" id="progressTrend"></div>
+                </div>
+            </div>
+
+            <div class="add-habit-section">
+                <h2>Add New Habit</h2>
+                <form class="add-habit-form" id="addHabitForm">
+                    <input type="text" class="form-input" id="habitName" placeholder="Habit Name" required>
+                    <input type="text" class="form-input" id="habitDescription" placeholder="Description (optional)">
+                    <input type="number" class="form-input" id="habitGoal" placeholder="Daily Goal" min="1" value="1" required>
+                    <button type="submit" class="add-btn">Add Habit</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Habits Tab -->
+        <div id="habits-tab" class="tab-content">
+            <div class="controls-bar">
+                <div class="search-box">
+                    <input type="text" id="searchHabits" placeholder="🔍 Search habits..." onkeyup="filterHabits()">
+                </div>
+                <div class="filter-group">
+                    <button class="filter-btn active" onclick="setFilter('all')">All</button>
+                    <button class="filter-btn" onclick="setFilter('active')">Active</button>
+                    <button class="filter-btn" onclick="setFilter('completed')">Completed</button>
+                </div>
+            </div>
+
+            <div class="habits-section">
+                <h2>Your Habits</h2>
+                <div id="habitsList">
+                    <div class="no-habits">Loading habits...</div>
+                </div>
+            </div>
+        </div>
+
+      
+
+        <!-- History Tab -->
+        <div id="history-tab" class="tab-content">
+            <div class="habits-section">
+                <h2>Completion History</h2>
+                <div id="historyList">
+                    <div class="no-habits">Loading history...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Habit Modal -->
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Edit Habit</h2>
+                <button class="close-modal" onclick="closeEditModal()">&times;</button>
+            </div>
+            <form id="editHabitForm">
+                <input type="hidden" id="editHabitId">
+                <div class="form-group">
+                    <label>Habit Name</label>
+                    <input type="text" class="form-input" id="editHabitName" required>
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <input type="text" class="form-input" id="editHabitDescription">
+                </div>
+                <div class="form-group">
+                    <label>Daily Goal</label>
+                    <input type="number" class="form-input" id="editHabitGoal" min="1" required>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-secondary" onclick="closeEditModal()">Cancel</button>
+                    <button type="submit" class="btn-primary">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let allHabits = [];
+        let currentFilter = 'all';
+
+        // Load user info and habits on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadUserInfo();
+            loadHabits();
+        });
+
+        function switchTab(tabName) {
+            // Update tab buttons
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+
+            // Update tab content
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            document.getElementById(tabName + '-tab').classList.add('active');
+
+            // Load specific tab data
+            if (tabName === 'analytics') {
+                loadAnalytics();
+            } else if (tabName === 'history') {
+                loadHistory();
+            }
+        }
+
+        function showError(message) {
+            const errorDiv = document.getElementById('errorMessage');
+            errorDiv.textContent = '❌ ' + message;
+            errorDiv.style.display = 'flex';
+            setTimeout(() => {
+                errorDiv.style.display = 'none';
+            }, 5000);
+        }
+
+        function showSuccess(message) {
+            const successDiv = document.getElementById('successMessage');
+            successDiv.textContent = '✅ ' + message;
+            successDiv.style.display = 'flex';
+            setTimeout(() => {
+                successDiv.style.display = 'none';
+            }, 3000);
+        }
+
+        function loadUserInfo() {
+            fetch('get_user_info.php')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        document.getElementById('userName').textContent = data.name;
+                    } else {
+                        document.getElementById('userName').textContent = 'User';
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading user info:', error);
+                    document.getElementById('userName').textContent = 'User';
+                });
+        }
+
+        function loadHabits() {
+            fetch('gethabits.php')
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('HTTP error ' + response.status);
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    console.log('Habits loaded:', data);
+                    if (data.success) {
+                        allHabits = data.habits;
+                        displayHabits(allHabits);
+                        updateStats(allHabits);
+                    } else {
+                        showError(data.message || 'Failed to load habits');
+                        displayHabits([]);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading habits:', error);
+                    showError('Failed to load habits. Please refresh the page.');
+                    displayHabits([]);
+                });
+        }
+
+        function displayHabits(habits) {
+            const habitsList = document.getElementById('habitsList');
+            
+            if (!habits || habits.length === 0) {
+                habitsList.innerHTML = '<div class="no-habits">No habits yet. Add your first habit above to get started!</div>';
+                return;
+            }
+
+            // Apply current filter
+            let filteredHabits = habits;
+            if (currentFilter === 'active') {
+                filteredHabits = habits.filter(h => parseInt(h.completed) < parseInt(h.goal));
+            } else if (currentFilter === 'completed') {
+                filteredHabits = habits.filter(h => parseInt(h.completed) >= parseInt(h.goal));
+            }
+
+            // Apply search
+            const searchTerm = document.getElementById('searchHabits')?.value.toLowerCase() || '';
+            if (searchTerm) {
+                filteredHabits = filteredHabits.filter(h => 
+                    h.name.toLowerCase().includes(searchTerm) || 
+                    (h.description && h.description.toLowerCase().includes(searchTerm))
+                );
+            }
+
+            if (filteredHabits.length === 0) {
+                habitsList.innerHTML = '<div class="no-habits">No habits match your filter criteria.</div>';
+                return;
+            }
+
+            habitsList.innerHTML = filteredHabits.map(habit => {
+                const progress = Math.min((parseInt(habit.completed) / parseInt(habit.goal)) * 100, 100);
+                const isCompleted = parseInt(habit.completed) >= parseInt(habit.goal);
+                const createdDate = new Date(habit.created_at).toLocaleDateString();
+                
+                return `
+                    <div class="habit-item ${isCompleted ? 'completed' : ''}">
+                        <div class="habit-info">
+                            <div class="habit-header">
+                                <div class="habit-name">${escapeHtml(habit.name)}</div>
+                                ${isCompleted ? '<span class="habit-badge badge-high">✓ COMPLETED</span>' : ''}
+                            </div>
+                            ${habit.description ? `<div class="habit-description">${escapeHtml(habit.description)}</div>` : ''}
+                            <div class="habit-meta">
+                                <div class="meta-item">📅 Created: ${createdDate}</div>
+                                ${habit.last_completed ? `<div class="meta-item">🎯 Last: ${new Date(habit.last_completed).toLocaleDateString()}</div>` : ''}
+                            </div>
+                            <div class="progress-container">
+                                <div class="progress-bar" style="width: ${progress}%"></div>
+                            </div>
+                            <div class="progress-text">${habit.completed} / ${habit.goal} completed (${Math.round(progress)}%)</div>
+                        </div>
+                        <div class="habit-actions">
+                            <button class="complete-btn" onclick="completeHabit(${habit.id})" ${isCompleted ? 'disabled' : ''}>
+                                ✓ Complete
+                            </button>
+                            <button class="edit-btn" onclick="openEditModal(${habit.id})">
+                                ✏️ Edit
+                            </button>
+                            <button class="delete-btn" onclick="deleteHabit(${habit.id})">
+                                🗑 Delete
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function updateStats(habits) {
+            document.getElementById('totalHabits').textContent = habits.length;
+            
+            const completedToday = habits.filter(h => parseInt(h.completed) >= parseInt(h.goal)).length;
+            document.getElementById('completedToday').textContent = completedToday;
+            
+            // Calculate streak (simplified)
+            const todayCompleted = habits.filter(h => h.last_completed === new Date().toISOString().split('T')[0]);
+            document.getElementById('currentStreak').textContent = todayCompleted.length;
+            
+            if (habits.length > 0) {
+                const totalProgress = habits.reduce((sum, h) => {
+                    return sum + Math.min(parseInt(h.completed) / parseInt(h.goal), 1);
+                }, 0);
+                const avgProgress = Math.round((totalProgress / habits.length) * 100);
+                document.getElementById('overallProgress').textContent = avgProgress + '%';
+            } else {
+                document.getElementById('overallProgress').textContent = '0%';
+            }
+        }
+
+        function loadAnalytics() {
+            const topHabitsDiv = document.getElementById('topHabits');
+            
+            if (allHabits.length === 0) {
+                topHabitsDiv.innerHTML = '<div class="no-habits">No habit data available yet.</div>';
+                return;
+            }
+
+            // Sort by completion rate
+            const sortedHabits = [...allHabits].sort((a, b) => {
+                const rateA = parseInt(a.completed) / parseInt(a.goal);
+                const rateB = parseInt(b.completed) / parseInt(b.goal);
+                return rateB - rateA;
+            }).slice(0, 5);
+
+            topHabitsDiv.innerHTML = sortedHabits.map((habit, index) => {
+                const rate = Math.round((parseInt(habit.completed) / parseInt(habit.goal)) * 100);
+                return `
+                    <div class="leaderboard-item">
+                        <div class="leaderboard-rank">${index + 1}</div>
+                        <div class="leaderboard-info">
+                            <div class="leaderboard-name">${escapeHtml(habit.name)}</div>
+                            <div class="leaderboard-score">${habit.completed}/${habit.goal} completed (${rate}%)</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function loadHistory() {
+            const historyDiv = document.getElementById('historyList');
+            
+            if (allHabits.length === 0) {
+                historyDiv.innerHTML = '<div class="no-habits">No history available yet.</div>';
+                return;
+            }
+
+            // Group by last completed date
+            const historyItems = allHabits
+                .filter(h => h.last_completed)
+                .sort((a, b) => new Date(b.last_completed) - new Date(a.last_completed));
+
+            if (historyItems.length === 0) {
+                historyDiv.innerHTML = '<div class="no-habits">No completion history yet.</div>';
+                return;
+            }
+
+            historyDiv.innerHTML = historyItems.map(habit => {
+                const lastCompleted = new Date(habit.last_completed).toLocaleDateString();
+                return `
+                    <div class="habit-item">
+                        <div class="habit-info">
+                            <div class="habit-name">${escapeHtml(habit.name)}</div>
+                            <div class="habit-description">Last completed: ${lastCompleted}</div>
+                            <div class="progress-text">Total completions: ${habit.completed}</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function filterHabits() {
+            displayHabits(allHabits);
+        }
+
+        function setFilter(filter) {
+            currentFilter = filter;
+            
+            // Update button states
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            displayHabits(allHabits);
+        }
+
+        document.getElementById('addHabitForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData();
+            formData.append('name', document.getElementById('habitName').value);
+            formData.append('description', document.getElementById('habitDescription').value);
+            formData.append('goal', document.getElementById('habitGoal').value);
+            
+            fetch('add_habit.php', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('HTTP error ' + response.status);
+                }
+                return response.json();
+            })
+            .then(data => {
+                console.log('Add habit response:', data);
+                if (data.success) {
+                    document.getElementById('addHabitForm').reset();
+                    showSuccess('Habit added successfully!');
+                    loadHabits();
+                } else {
+                    showError(data.message || 'Failed to add habit');
+                }
+            })
+            .catch(error => {
+                console.error('Error adding habit:', error);
+                showError('Failed to add habit. Please try again.');
+            });
+        });
+
+        function completeHabit(habitId) {
+            const formData = new FormData();
+            formData.append('habit_id', habitId);
+            
+            fetch('complete_habit.php', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                console.log('Complete habit response:', data);
+                if (data.success) {
+                    showSuccess('Habit completed! 🎉');
+                    loadHabits();
+                } else {
+                    showError(data.message || 'Failed to complete habit');
+                }
+            })
+            .catch(error => {
+                console.error('Error completing habit:', error);
+                showError('Failed to complete habit. Please try again.');
+            });
+        }
+
+        function deleteHabit(habitId) {
+            if (confirm('Are you sure you want to delete this habit?')) {
+                const formData = new FormData();
+                formData.append('habit_id', habitId);
+                
+                fetch('delete_habit.php', {
+                    method: 'POST',
+                    body: formData
+                })
+                .then(response => response.json())
+                .then(data => {
+                    console.log('Delete habit response:', data);
+                    if (data.success) {
+                        showSuccess('Habit deleted successfully!');
+                        loadHabits();
+                    } else {
+                        showError(data.message || 'Failed to delete habit');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error deleting habit:', error);
+                    showError('Failed to delete habit. Please try again.');
+                });
+            }
+        }
+
+        function openEditModal(habitId) {
+            const habit = allHabits.find(h => h.id == habitId);
+            if (!habit) return;
+
+            document.getElementById('editHabitId').value = habit.id;
+            document.getElementById('editHabitName').value = habit.name;
+            document.getElementById('editHabitDescription').value = habit.description || '';
+            document.getElementById('editHabitGoal').value = habit.goal;
+            
+            document.getElementById('editModal').classList.add('active');
+        }
+
+        function closeEditModal() {
+            document.getElementById('editModal').classList.remove('active');
+            document.getElementById('editHabitForm').reset();
+        }
+
+        document.getElementById('editHabitForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData();
+            formData.append('habit_id', document.getElementById('editHabitId').value);
+            formData.append('name', document.getElementById('editHabitName').value);
+            formData.append('description', document.getElementById('editHabitDescription').value);
+            formData.append('goal', document.getElementById('editHabitGoal').value);
+            
+            fetch('edit_habit.php', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showSuccess('Habit updated successfully!');
+                    closeEditModal();
+                    loadHabits();
+                } else {
+                    showError(data.message || 'Failed to update habit');
+                }
+            })
+            .catch(error => {
+                console.error('Error updating habit:', error);
+                showError('Failed to update habit. Please try again.');
+            });
+        });
+
+        // Close modal when clicking outside
+        document.getElementById('editModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeEditModal();
+            }
+        });
+    </script>
+</body>
+</html>
