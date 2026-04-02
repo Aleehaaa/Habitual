@@ -1,9 +1,9 @@
 Make a folder "Habit Tracker"
-Copy all files in it
-Open folder with VS code.
-Install XAMP
-Run apache and Mysql
-Click on admin button on mysql
+and Copy all files in it.
+Then Open folder with VS code.
+Now Install XAMP , open it and 
+Run apache and Mysql. 
+Now Click on admin button on mysql, 
 Log in to phpMyAdmin: Access it through your local server (e.g., localhost/phpmyadmin) or your hosting control panel like cPanel.
 Select or Create a Database:Click on the Databases tab at the top.
 Enter a name for your new database and click Create.
